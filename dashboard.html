@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STRATIQ AI - Dashboard</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: #0a0a0a;
+  color: #ffffff;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  display: flex;
+  min-height: 100vh;
+}
+.sidebar {
+  width: 220px;
+  background: #111;
+  border-right: 1px solid #1e1e1e;
+  padding: 24px 0;
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  height: 100vh;
+}
+.logo {
+  font-size: 20px;
+  font-weight: 700;
+  color: #4f8ef7;
+  padding: 0 24px 32px;
+}
+.nav-item {
+  padding: 12px 24px;
+  cursor: pointer;
+  color: #888;
+  font-size: 14px;
+  transition: all 0.2s;
+  border-left: 3px solid transparent;
+}
+.nav-item:hover { color: #fff; background: #1a1a1a; }
+.nav-item.active { color: #4f8ef7; border-left-color: #4f8ef7; background: #1a1a1a; }
+.logout {
+  margin-top: auto;
+  padding: 12px 24px;
+  cursor: pointer;
+  color: #ff6b6b;
+  font-size: 14px;
+}
+.logout:hover { background: #1a1a1a; }
+.main {
+  margin-left: 220px;
+  padding: 40px;
+  flex: 1;
+}
+.page { display: none; }
+.page.active { display: block; }
+h1 { font-size: 24px; font-weight: 600; margin-bottom: 8px; }
+.desc { color: #888; font-size: 14px; margin-bottom: 32px; }
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 32px;
+}
+.card {
+  background: #141414;
+  border: 1px solid #2a2a2a;
+  border-radius: 12px;
+  padding: 20px;
+}
+.card-label { font-size: 12px; color: #888; margin-bottom: 8px; }
+.card-value { font-size: 22px; font-weight: 600; }
+.green { color: #4caf7d; }
+.red { color: #ff6b6b; }
+.blue { color: #4f8ef7; }
+.coming-soon {
+  background: #141414;
+  border: 1px solid #2a2a2a;
+  border-radius: 12px;
+  padding: 60px 40px;
+  text-align: center;
+  color: #888;
+}
+.coming-soon h2 { color: #fff; margin-bottom: 8px; }
+.market-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+.market-item {
+  background: #141414;
+  border: 1px solid #2a2a2a;
+  border-radius: 12px;
+  padding: 16px;
+  transition: all 0.2s;
+}
+.market-item:hover {
+  border-color: #4f8ef7;
+  box-shadow: 0 0 20px rgba(79, 142, 247, 0.1);
+}
+.market-name { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+.market-symbol { font-size: 12px; color: #888; margin-bottom: 12px; }
+.market-price { font-size: 20px; font-weight: 600; margin-bottom: 8px; }
+.market-change { font-size: 13px; }
+.loading-markets { text-align: center; padding: 40px; color: #888; }
+.spinner {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 2px solid #2a2a2a;
+  border-top-color: #4f8ef7;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.signal-card {
+  background: #141414;
+  border: 1px solid #2a2a2a;
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 24px;
+}
+.signal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #2a2a2a;
+}
+.signal-asset { font-size: 18px; font-weight: 600; }
+.signal-bias {
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.signal-bias.bullish { background: rgba(76, 175, 125, 0.2); color: #4caf7d; }
+.signal-bias.bearish { background: rgba(255, 107, 107, 0.2); color: #ff6b6b; }
+.signal-bias.neutral { background: rgba(136, 136, 136, 0.2); color: #888; }
+.signal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.signal-item {
+  background: #0a0a0a;
+  border: 1px solid #1a1a1a;
+  border-radius: 8px;
+  padding: 12px;
+}
+.signal-item-label { font-size: 11px; color: #888; margin-bottom: 6px; text-transform: uppercase; }
+.signal-item-value { font-size: 16px; font-weight: 600; }
+.signal-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 16px;
+  border-top: 1px solid #2a2a2a;
+}
+.signal-rr { font-size: 14px; }
+.signal-confidence { font-size: 12px; font-weight: 600; }
+.signal-risk-badge {
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.signal-risk-badge.low { background: rgba(76, 175, 125, 0.2); color: #4caf7d; }
+.signal-risk-badge.medium { background: rgba(255, 193, 7, 0.2); color: #ffc107; }
+.signal-risk-badge.high { background: rgba(255, 107, 107, 0.2); color: #ff6b6b; }
+.simulator-header {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 16px;
+  margin-bottom: 32px;
+}
+.simulator-stat {
+  background: #141414;
+  border: 1px solid #2a2a2a;
+  border-radius: 12px;
+  padding: 16px;
+}
+.simulator-stat-label { font-size: 12px; color: #888; margin-bottom: 8px; }
+.simulator-stat-value { font-size: 24px; font-weight: 600; }
+.simulator-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 12px;
+  margin-bottom: 32px;
+}
+.control-group {
+  background: #141414;
+  border: 1px solid #2a2a2a;
+  border-radius: 12px;
+  padding: 16px;
+}
+.control-group-label { font-size: 12px; color: #888; margin-bottom: 12px; font-weight: 600; }
+.control-buttons {
+  display: flex;
+  gap: 8px;
+}
+.btn-buy, .btn-sell {
+  flex: 1;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-buy { background: #4caf7d; color: #fff; }
+.btn-buy:hover { background: #3d8b6a; }
+.btn-sell { background: #ff6b6b; color: #fff; }
+.btn-sell:hover { background: #e55555; }
+.positions-section, .history-section {
+  margin-bottom: 32px;
+}
+.positions-section h3, .history-section h3 {
+  font-size: 16px; font-weight: 600; margin-bottom: 16px; color: #fff;
+}
+.position-item {
+  background: #141414;
+  border: 1px solid #2a2a2a;
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.position-info { flex: 1; }
+.position-asset { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+.position-details { font-size: 12px; color: #888; }
+.position-pnl { text-align: right; }
+.position-pnl-value { font-size: 18px; font-weight: 600; }
+.trade-item {
+  background: #141414;
+  border: 1px solid #2a2a2a;
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 8px;
+  font-size: 13px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.trade-type { font-weight: 600; }
+.trade-time { color: #888; font-size: 11px; }
+.empty-state { text-align: center; padding: 32px; color: #888; }
+.learn-progress {
+  margin-bottom: 32px;
+}
+.progress-label {
+  font-size: 12px; color: #888; margin-bottom: 8px; display: flex; justify-content: space-between;
+}
+.progress-bar {
+  width: 100%;
+  height: 8px;
+  background: #1a1a1a;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: #4f8ef7;
+  transition: width 0.3s;
+}
+.xp-display {
+  display: inline-block;
+  background: rgba(79, 142, 247, 0.2);
+  color: #4f8ef7;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.lessons-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 16px;
+  margin-bottom: 32px;
+}
+.lesson-card {
+  background: #141414;
+  border: 1px solid #2a2a2a;
+  border-radius: 12px;
+  padding: 20px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.lesson-card:hover {
+  border-color: #4f8ef7;
+  box-shadow: 0 0 20px rgba(79, 142, 247, 0.1);
+}
+.lesson-title { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+.lesson-desc { font-size: 13px; color: #888; margin-bottom: 12px; line-height: 1.5; }
+.lesson-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px; color: #888;
+}
+.lesson-duration { font-size: 12px; }
+.lesson-status {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.lesson-status.completed { background: rgba(76, 175, 125, 0.2); color: #4caf7d; }
+.lesson-status.locked { background: rgba(136, 136, 136, 0.2); color: #888; }
+.lesson-content {
+  background: #141414;
+  border: 1px solid #2a2a2a;
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 24px;
+}
+.lesson-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #2a2a2a;
+}
+.lesson-back-btn {
+  padding: 6px 12px;
+  background: #2a2a2a;
+  border: none;
+  border-radius: 6px;
+  color: #888;
+  cursor: pointer;
+  font-size: 12px;
+  transition: all 0.2s;
+}
+.lesson-back-btn:hover { background: #3a3a3a; color: #fff; }
+.lesson-body {
+  margin-bottom: 24px;
+  line-height: 1.8;
+}
+.lesson-body h3 { font-size: 14px; font-weight: 600; margin: 16px 0 8px 0; color: #fff; }
+.lesson-body p { font-size: 13px; color: #ccc; margin-bottom: 12px; }
+.quiz-section {
+  background: #0a0a0a;
+  border: 1px solid #1a1a1a;
+  border-radius: 12px;
+  padding: 20px;
+  margin-top: 24px;
+}
+.quiz-title { font-size: 14px; font-weight: 600; margin-bottom: 16px; }
+.quiz-question { font-size: 13px; margin-bottom: 12px; }
+.quiz-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.quiz-option {
+  padding: 10px 12px;
+  background: #141414;
+  border: 1px solid #2a2a2a;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  transition: all 0.2s;
+}
+.quiz-option:hover { border-color: #4f8ef7; background: #1a1a1a; }
+.quiz-option.selected { border-color: #4f8ef7; background: rgba(79, 142, 247, 0.1); }
+.quiz-option.correct { border-color: #4caf7d; background: rgba(76, 175, 125, 0.1); color: #4caf7d; }
+.quiz-option.incorrect { border-color: #ff6b6b; background: rgba(255, 107, 107, 0.1); color: #ff6b6b; }
+.quiz-submit {
+  margin-top: 16px;
+  padding: 10px 16px;
+  background: #4f8ef7;
+  border: none;
+  border-radius: 6px;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.quiz-submit:hover { background: #3d7ae0; }
+.quiz-result {
+  margin-top: 16px;
+  padding: 16px;
+  background: #0a0a0a;
+  border-radius: 6px;
+  text-align: center;
+  font-size: 13px;
+}
+.quiz-result.success { color: #4caf7d; border: 1px solid #4caf7d; }
+.quiz-result.failure { color: #ff6b6b; border: 1px solid #ff6b6b; }
+@media (max-width: 768px) {
+  .sidebar { display: none; }
+  .main { margin-left: 0; padding: 20px; }
+}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <div class="logo">STRATIQ AI</div>
+  <div class="nav-item active" onclick="showPage('dashboard', this)">Dashboard</div>
+  <div class="nav-item" onclick="showPage('markets', this)">Markets</div>
+  <div class="nav-item" onclick="showPage('signals', this)">Signals</div>
+  <div class="nav-item" onclick="showPage('learn', this)">Learn</div>
+  <div class="nav-item" onclick="showPage('simulator', this)">Simulator</div>
+  <div class="nav-item" onclick="showPage('profile', this)">Profile</div>
+  <div class="logout" onclick="logout()">Logout</div>
+</div>
+
+<div class="main">
+  <div class="page active" id="dashboard">
+    <h1>Dashboard</h1>
+    <p class="desc">Welcome back. Here's your market overview.</p>
+    <div class="cards">
+      <div class="card">
+        <div class="card-label">Portfolio Value</div>
+        <div class="card-value blue">$10,000</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Today's P&L</div>
+        <div class="card-value green">+$0.00</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Win Rate</div>
+        <div class="card-value">0%</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Active Signals</div>
+        <div class="card-value blue">0</div>
+      </div>
+    </div>
+    <div class="coming-soon">
+      <h2>Live Market Data</h2>
+      <p>Real-time prices and AI summaries coming in next build</p>
+    </div>
+  </div>
+
+  <div class="page" id="markets">
+    <h1>Markets</h1>
+    <p style="color:#888;font-size:14px;margin-bottom:24px;">
+    Live crypto prices updated every 60 seconds
+    </p>
+    <div id="marketsContainer">
+    <p style="color:#888;">Loading prices...</p>
+    </div>
+    <div id="lastUpdatedMarkets" style="color:#888;font-size:12px;margin-top:12px;"></div>
+  </div>
+
+  <div class="page" id="signals">
+    <h1>Signals</h1>
+    <p class="desc">AI-generated trade signals with risk analysis.</p>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 24px;">
+      <div>
+        <label style="display: block; font-size: 12px; color: #888; margin-bottom: 6px;">Asset</label>
+        <select id="signalAsset" style="width: 100%; padding: 8px 12px; background: #141414; border: 1px solid #2a2a2a; color: #fff; border-radius: 8px; font-size: 14px;">
+          <option>BTC</option>
+          <option>ETH</option>
+          <option>SOL</option>
+          <option>BNB</option>
+          <option>XRP</option>
+        </select>
+      </div>
+      <div>
+        <label style="display: block; font-size: 12px; color: #888; margin-bottom: 6px;">Timeframe</label>
+        <select id="signalTimeframe" style="width: 100%; padding: 8px 12px; background: #141414; border: 1px solid #2a2a2a; color: #fff; border-radius: 8px; font-size: 14px;">
+          <option>5m</option>
+          <option>1H</option>
+          <option>4H</option>
+          <option>1D</option>
+        </select>
+      </div>
+      <div>
+        <label style="display: block; font-size: 12px; color: #888; margin-bottom: 6px;">Strategy</label>
+        <select id="signalStrategy" style="width: 100%; padding: 8px 12px; background: #141414; border: 1px solid #2a2a2a; color: #fff; border-radius: 8px; font-size: 14px;">
+          <option>Trend</option>
+          <option>Breakout</option>
+          <option>Reversal</option>
+        </select>
+      </div>
+      <div style="display: flex; align-items: flex-end;">
+        <button onclick="generateSignal()" style="width: 100%; padding: 8px 12px; background: #4f8ef7; color: #fff; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s;" onmouseover="this.style.background='#3d7ae0'" onmouseout="this.style.background='#4f8ef7'">Generate Signal</button>
+      </div>
+    </div>
+    
+    <div id="signalResult" style="display: none;"></div>
+  </div>
+
+  <div class="page" id="learn">
+    <h1>Learn</h1>
+    <p class="desc">Structured education to build your trading skills.</p>
+    
+    <div class="learn-progress">
+      <div class="progress-label">
+        <span>Progress</span>
+        <span class="xp-display" id="xpDisplay">0 XP</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
+      </div>
+    </div>
+    
+    <div id="lessonsView">
+      <div class="lessons-grid">
+        <div class="lesson-card" onclick="openLesson(0)">
+          <div class="lesson-title">Investing 101</div>
+          <div class="lesson-desc">Learn the fundamentals of investing, asset classes, and how to build a diversified portfolio.</div>
+          <div class="lesson-meta">
+            <span class="lesson-duration">4 min read</span>
+            <span class="lesson-status" id="status0">Not Started</span>
+          </div>
+        </div>
+        
+        <div class="lesson-card" onclick="openLesson(1)">
+          <div class="lesson-title">Trading Basics</div>
+          <div class="lesson-desc">Master the essentials of trading including order types, market mechanics, and entry/exit strategies.</div>
+          <div class="lesson-meta">
+            <span class="lesson-duration">5 min read</span>
+            <span class="lesson-status" id="status1">Not Started</span>
+          </div>
+        </div>
+        
+        <div class="lesson-card" onclick="openLesson(2)">
+          <div class="lesson-title">Crypto Fundamentals</div>
+          <div class="lesson-desc">Understand blockchain technology, cryptocurrency basics, and how digital assets differ from traditional investments.</div>
+          <div class="lesson-meta">
+            <span class="lesson-duration">4 min read</span>
+            <span class="lesson-status" id="status2">Not Started</span>
+          </div>
+        </div>
+        
+        <div class="lesson-card" onclick="openLesson(3)">
+          <div class="lesson-title">Risk Management</div>
+          <div class="lesson-desc">Learn position sizing, stop losses, risk-reward ratios, and how to protect your capital in volatile markets.</div>
+          <div class="lesson-meta">
+            <span class="lesson-duration">3 min read</span>
+            <span class="lesson-status" id="status3">Not Started</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div id="lessonView" style="display: none;">
+      <div class="lesson-content">
+        <div class="lesson-header">
+          <h2 id="lessonTitle"></h2>
+          <button class="lesson-back-btn" onclick="backToLessons()">Back</button>
+        </div>
+        <div class="lesson-body" id="lessonBody"></div>
+        <div class="quiz-section">
+          <div class="quiz-title">Quick Quiz</div>
+          <div id="quizContainer"></div>
+          <button class="quiz-submit" onclick="submitQuiz()">Submit Answer</button>
+          <div id="quizResult"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page" id="simulator">
+    <h1>Simulator</h1>
+    <p class="desc">Practice trading with $10,000 virtual funds.</p>
+    
+    <div class="simulator-header">
+      <div class="simulator-stat">
+        <div class="simulator-stat-label">Virtual Balance</div>
+        <div class="simulator-stat-value blue" id="simBalance">$10,000</div>
+      </div>
+      <div class="simulator-stat">
+        <div class="simulator-stat-label">Total P&L</div>
+        <div class="simulator-stat-value" id="simPnL" style="color: #888;">$0.00</div>
+      </div>
+      <div class="simulator-stat">
+        <div class="simulator-stat-label">Open Positions</div>
+        <div class="simulator-stat-value" id="simPositions">0</div>
+      </div>
+      <div class="simulator-stat">
+        <div class="simulator-stat-label">Total Trades</div>
+        <div class="simulator-stat-value" id="simTrades">0</div>
+      </div>
+    </div>
+    
+    <div class="simulator-controls">
+      <div class="control-group">
+        <div class="control-group-label">BTC</div>
+        <div class="control-buttons">
+          <button class="btn-buy" onclick="simulatorBuy('BTC')">Buy</button>
+          <button class="btn-sell" onclick="simulatorSell('BTC')">Sell</button>
+        </div>
+      </div>
+      <div class="control-group">
+        <div class="control-group-label">ETH</div>
+        <div class="control-buttons">
+          <button class="btn-buy" onclick="simulatorBuy('ETH')">Buy</button>
+          <button class="btn-sell" onclick="simulatorSell('ETH')">Sell</button>
+        </div>
+      </div>
+      <div class="control-group">
+        <div class="control-group-label">SOL</div>
+        <div class="control-buttons">
+          <button class="btn-buy" onclick="simulatorBuy('SOL')">Buy</button>
+          <button class="btn-sell" onclick="simulatorSell('SOL')">Sell</button>
+        </div>
+      </div>
+    </div>
+    
+    <div class="positions-section">
+      <h3>Open Positions</h3>
+      <div id="positionsContainer" class="empty-state">No open positions</div>
+    </div>
+    
+    <div class="history-section">
+      <h3>Trade History</h3>
+      <div id="historyContainer" class="empty-state">No trades yet</div>
+    </div>
+  </div>
+
+  <div class="page" id="profile">
+    <h1>Profile</h1>
+    <p class="desc">Your account and preferences.</p>
+    <div class="card" style="max-width: 400px;">
+      <div class="card-label">Email</div>
+      <div style="font-size: 15px; margin-bottom: 16px;">passiveempirehub@outlook.com</div>
+      <div class="card-label">Skill Level</div>
+      <div style="font-size: 15px;">Beginner</div>
+    </div>
+  </div>
+</div>
+
+<script>
+if (localStorage.getItem('stratiq_logged_in') !== 'true') {
+  window.location.href = 'login.html';
+}
+function showPage(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  el.classList.add('active');
+}
+function logout() {
+  localStorage.removeItem('stratiq_logged_in');
+  window.location.href = 'login.html';
+}
+
+async function loadMarketData() {
+  try {
+    const response = await fetch(
+      'https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=20&page=1'
+    );
+    const data = await response.json();
+    
+    const container = document.getElementById('marketsContainer');
+    container.innerHTML = '<div class="market-grid">' + 
+      data.map(coin => `
+        <div class="market-item">
+          <div class="market-name">${coin.name}</div>
+          <div class="market-symbol">${coin.symbol.toUpperCase()}</div>
+          <div class="market-price">$${coin.current_price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+          <div class="market-change ${coin.price_change_percentage_24h >= 0 ? 'green' : 'red'}">
+            ${coin.price_change_percentage_24h >= 0 ? '+' : ''}${coin.price_change_percentage_24h.toFixed(2)}% (24h)
+          </div>
+        </div>
+      `).join('') + '</div>';
+    
+    document.getElementById('lastUpdatedMarkets').textContent = 'Last updated: ' + new Date().toLocaleTimeString();
+  } catch (err) {
+    document.getElementById('marketsContainer').innerHTML = '<div style="color: #ff6b6b; padding: 20px;">Error loading market data</div>';
+  }
+}
+
+loadMarketData();
+setInterval(loadMarketData, 60000);
+
+async function generateSignal() {
+  const asset = document.getElementById('signalAsset').value;
+  const timeframe = document.getElementById('signalTimeframe').value;
+  const strategy = document.getElementById('signalStrategy').value;
+  
+  const resultDiv = document.getElementById('signalResult');
+  resultDiv.innerHTML = '<div style="text-align: center; padding: 40px;"><div class="spinner"></div><p style="margin-top: 16px; color: #888;">Generating signal with AI...</p></div>';
+  resultDiv.style.display = 'block';
+  
+  try {
+    const prompt = `You are STRATIQ AI, a calm and disciplined trading assistant. Generate a structured trade signal for ${asset} on ${timeframe} using ${strategy} strategy.\n\nRespond in this exact format:\nBIAS: Bullish/Bearish/Neutral\nENTRY: price range\nSTOP LOSS: price level\nTAKE PROFIT 1: price level\nTAKE PROFIT 2: price level\nRISK REWARD: ratio\nCONFIDENCE: percentage\nRISK LEVEL: Low/Medium/High\nREASONING: 2-3 sentences explaining why\nINVALIDATION: what would cancel this setup\n\nRules:\n- Never guarantee profits\n- Always mention risk\n- Use probability language`;
+    
+    const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=AIzaSyD7F0Gm3yIdyXVbNbcywve0yNPhm9KMQq0', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }]
+      })
+    });
+    
+    const data = await response.json();
+    
+    if (!response.ok || !data.candidates || !data.candidates[0]) {
+      throw new Error('API Error: ' + (data.error?.message || 'Unknown error'));
+    }
+    
+    const text = data.candidates[0].content.parts[0].text;
+    const signal = parseSignalResponse(text);
+    
+    displaySignal(asset, timeframe, strategy, signal);
+  } catch (err) {
+    resultDiv.innerHTML = '<div style="color: #ff6b6b; padding: 20px; text-align: center;">Error: ' + err.message + '</div>';
+  }
+}
+
+function parseSignalResponse(text) {
+  const lines = text.split('\n');
+  const signal = {};
+  
+  lines.forEach(line => {
+    if (line.includes('BIAS:')) signal.bias = line.split('BIAS:')[1].trim().split('/')[0].trim();
+    if (line.includes('ENTRY:')) signal.entry = line.split('ENTRY:')[1].trim();
+    if (line.includes('STOP LOSS:')) signal.stopLoss = line.split('STOP LOSS:')[1].trim();
+    if (line.includes('TAKE PROFIT 1:')) signal.tp1 = line.split('TAKE PROFIT 1:')[1].trim();
+    if (line.includes('TAKE PROFIT 2:')) signal.tp2 = line.split('TAKE PROFIT 2:')[1].trim();
+    if (line.includes('RISK REWARD:')) signal.rr = line.split('RISK REWARD:')[1].trim();
+    if (line.includes('CONFIDENCE:')) signal.confidence = line.split('CONFIDENCE:')[1].trim();
+    if (line.includes('RISK LEVEL:')) signal.risk = line.split('RISK LEVEL:')[1].trim().split('/')[0].trim();
+    if (line.includes('REASONING:')) signal.reasoning = line.split('REASONING:')[1].trim();
+    if (line.includes('INVALIDATION:')) signal.invalidation = line.split('INVALIDATION:')[1].trim();
+  });
+  
+  return signal;
+}
+
+function displaySignal(asset, timeframe, strategy, signal) {
+  const biasClass = signal.bias.toLowerCase();
+  const riskClass = signal.risk.toLowerCase();
+  
+  const html = `
+    <div class="signal-card">
+      <div class="signal-header">
+        <div>
+          <div class="signal-asset">${asset} / USD</div>
+          <div style="font-size: 12px; color: #888; margin-top: 4px;">${strategy} Strategy • ${timeframe}</div>
+        </div>
+        <div class="signal-bias ${biasClass}">${signal.bias}</div>
+      </div>
+      
+      <div class="signal-grid">
+        <div class="signal-item">
+          <div class="signal-item-label">Entry Zone</div>
+          <div class="signal-item-value">${signal.entry}</div>
+        </div>
+        <div class="signal-item">
+          <div class="signal-item-label">Stop Loss</div>
+          <div class="signal-item-value" style="color: #ff6b6b;">${signal.stopLoss}</div>
+        </div>
+        <div class="signal-item">
+          <div class="signal-item-label">Take Profit 1</div>
+          <div class="signal-item-value" style="color: #4caf7d;">${signal.tp1}</div>
+        </div>
+        <div class="signal-item">
+          <div class="signal-item-label">Take Profit 2</div>
+          <div class="signal-item-value" style="color: #4caf7d;">${signal.tp2}</div>
+        </div>
+      </div>
+      
+      <div class="signal-footer">
+        <div>
+          <div class="signal-rr">Risk/Reward: <span style="color: #4f8ef7;">${signal.rr}</span></div>
+          <div class="signal-confidence" style="margin-top: 8px; color: #888;">Confidence: ${signal.confidence}</div>
+        </div>
+        <div class="signal-risk-badge ${riskClass}">${signal.risk} Risk</div>
+      </div>
+      
+      <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid #2a2a2a;">
+        <div style="font-size: 12px; color: #888; margin-bottom: 8px;"><strong>Reasoning:</strong></div>
+        <div style="font-size: 13px; color: #ccc; margin-bottom: 12px;">${signal.reasoning}</div>
+        <div style="font-size: 12px; color: #888; margin-bottom: 8px;"><strong>Invalidation:</strong></div>
+        <div style="font-size: 13px; color: #ccc;">${signal.invalidation}</div>
+      </div>
+    </div>
+  `;
+  
+  const resultDiv = document.getElementById('signalResult');
+  resultDiv.innerHTML = html;
+  resultDiv.style.display = 'block';
+}
+
+const simulatorState = {
+  balance: 10000,
+  positions: {},
+  trades: [],
+  prices: { BTC: 43000, ETH: 2300, SOL: 110 }
+};
+
+function simulatorBuy(asset) {
+  const price = simulatorState.prices[asset];
+  const quantity = Math.floor(Math.random() * 5) + 1;
+  const cost = price * quantity;
+  
+  if (simulatorState.balance < cost) {
+    alert('Insufficient balance');
+    return;
+  }
+  
+  simulatorState.balance -= cost;
+  
+  if (!simulatorState.positions[asset]) {
+    simulatorState.positions[asset] = { quantity: 0, entryPrice: 0, totalCost: 0 };
+  }
+  
+  const pos = simulatorState.positions[asset];
+  pos.totalCost += cost;
+  pos.quantity += quantity;
+  pos.entryPrice = pos.totalCost / pos.quantity;
+  
+  simulatorState.trades.push({
+    type: 'BUY',
+    asset: asset,
+    quantity: quantity,
+    price: price,
+    time: new Date().toLocaleTimeString()
+  });
+  
+  updateSimulator();
+}
+
+function simulatorSell(asset) {
+  if (!simulatorState.positions[asset] || simulatorState.positions[asset].quantity === 0) {
+    alert('No position to sell');
+    return;
+  }
+  
+  const pos = simulatorState.positions[asset];
+  const price = simulatorState.prices[asset];
+  const revenue = pos.quantity * price;
+  
+  simulatorState.balance += revenue;
+  
+  simulatorState.trades.push({
+    type: 'SELL',
+    asset: asset,
+    quantity: pos.quantity,
+    price: price,
+    pnl: revenue - pos.totalCost,
+    time: new Date().toLocaleTimeString()
+  });
+  
+  delete simulatorState.positions[asset];
+  updateSimulator();
+}
+
+function updateSimulator() {
+  document.getElementById('simBalance').textContent = '$' + simulatorState.balance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  
+  let totalPnL = 0;
+  let openCount = 0;
+  
+  for (let asset in simulatorState.positions) {
+    const pos = simulatorState.positions[asset];
+    if (pos.quantity > 0) {
+      const currentValue = pos.quantity * simulatorState.prices[asset];
+      const pnl = currentValue - pos.totalCost;
+      totalPnL += pnl;
+      openCount++;
+    }
+  }
+  
+  const pnlColor = totalPnL >= 0 ? '#4caf7d' : '#ff6b6b';
+  document.getElementById('simPnL').textContent = (totalPnL >= 0 ? '+' : '') + '$' + totalPnL.toFixed(2);
+  document.getElementById('simPnL').style.color = pnlColor;
+  document.getElementById('simPositions').textContent = openCount;
+  document.getElementById('simTrades').textContent = simulatorState.trades.length;
+  
+  renderPositions();
+  renderHistory();
+}
+
+function renderPositions() {
+  const container = document.getElementById('positionsContainer');
+  const positions = simulatorState.positions;
+  
+  let html = '';
+  let hasPositions = false;
+  
+  for (let asset in positions) {
+    const pos = positions[asset];
+    if (pos.quantity > 0) {
+      hasPositions = true;
+      const currentPrice = simulatorState.prices[asset];
+      const currentValue = pos.quantity * currentPrice;
+      const pnl = currentValue - pos.totalCost;
+      const pnlPercent = ((pnl / pos.totalCost) * 100).toFixed(2);
+      const pnlColor = pnl >= 0 ? '#4caf7d' : '#ff6b6b';
+      
+      html += `
+        <div class="position-item">
+          <div class="position-info">
+            <div class="position-asset">${asset}</div>
+            <div class="position-details">${pos.quantity} @ $${pos.entryPrice.toFixed(2)} | Current: $${currentPrice}</div>
+          </div>
+          <div class="position-pnl">
+            <div class="position-pnl-value" style="color: ${pnlColor};">${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)}</div>
+            <div style="font-size: 11px; color: #888;">${pnlPercent}%</div>
+          </div>
+        </div>
+      `;
+    }
+  }
+  
+  container.innerHTML = hasPositions ? html : '<div class="empty-state">No open positions</div>';
+}
+
+function renderHistory() {
+  const container = document.getElementById('historyContainer');
+  
+  if (simulatorState.trades.length === 0) {
+    container.innerHTML = '<div class="empty-state">No trades yet</div>';
+    return;
+  }
+  
+  const recentTrades = simulatorState.trades.slice(-10).reverse();
+  let html = '';
+  
+  recentTrades.forEach(trade => {
+    const typeColor = trade.type === 'BUY' ? '#4caf7d' : '#ff6b6b';
+    const pnlText = trade.pnl ? (trade.pnl >= 0 ? '+' : '') + '$' + trade.pnl.toFixed(2) : '';
+    const pnlColor = trade.pnl ? (trade.pnl >= 0 ? '#4caf7d' : '#ff6b6b') : '#888';
+    
+    html += `
+      <div class="trade-item">
+        <div>
+          <span class="trade-type" style="color: ${typeColor};">${trade.type}</span> ${trade.quantity} ${trade.asset} @ $${trade.price.toLocaleString()}
+          <div class="trade-time">${trade.time}</div>
+        </div>
+        <div style="color: ${pnlColor};">${pnlText}</div>
+      </div>
+    `;
+  });
+  
+  container.innerHTML = html;
+}
+
+const learnState = {
+  xp: 0,
+  completedLessons: {},
+  currentLesson: null,
+  selectedAnswer: null
+};
+
+const lessons = [
+  {
+    id: 0,
+    title: 'Investing 101',
+    content: `
+      <h3>What is Investing?</h3>
+      <p>Investing is the process of putting your money into financial assets with the goal of growing your wealth over time. Unlike saving, which prioritizes safety, investing aims for returns that outpace inflation.</p>
+      
+      <h3>Asset Classes</h3>
+      <p>The main asset classes are: Stocks (ownership in companies), Bonds (debt instruments), Real Estate (property), Commodities (raw materials), and Cryptocurrencies (digital assets). Diversification across these classes reduces risk.</p>
+      
+      <h3>Building a Portfolio</h3>
+      <p>A balanced portfolio matches your risk tolerance and time horizon. Beginners often start with a simple mix: 70% stocks, 20% bonds, 10% alternatives. Rebalance annually to maintain your target allocation.</p>
+    `,
+    quiz: {
+      question: 'What is the primary goal of investing?',
+      options: [
+        { text: 'To grow wealth over time', correct: true },
+        { text: 'To guarantee quick profits', correct: false },
+        { text: 'To avoid all risk', correct: false },
+        { text: 'To match inflation exactly', correct: false }
+      ]
+    },
+    xp: 100
+  },
+  {
+    id: 1,
+    title: 'Trading Basics',
+    content: `
+      <h3>Order Types</h3>
+      <p>Market orders execute immediately at current price. Limit orders execute only at your specified price. Stop-loss orders protect against losses by selling when price drops to a level you set.</p>
+      
+      <h3>Market Mechanics</h3>
+      <p>Bid price is what buyers offer, ask price is what sellers want. The spread (difference) is the cost of trading. Volume shows how many shares traded, indicating liquidity and interest.</p>
+      
+      <h3>Entry and Exit Strategies</h3>
+      <p>Entries should be based on technical analysis, fundamentals, or signals. Exits should follow a plan: take profit at targets, cut losses at stops. Never trade emotionally or deviate from your plan.</p>
+    `,
+    quiz: {
+      question: 'What is a limit order?',
+      options: [
+        { text: 'An order that executes at current market price', correct: false },
+        { text: 'An order that executes only at your specified price', correct: true },
+        { text: 'An order that prevents losses', correct: false },
+        { text: 'An order that guarantees profit', correct: false }
+      ]
+    },
+    xp: 120
+  },
+  {
+    id: 2,
+    title: 'Crypto Fundamentals',
+    content: `
+      <h3>What is Blockchain?</h3>
+      <p>Blockchain is a distributed ledger technology that records transactions across multiple computers. Each block contains data and a hash of the previous block, creating an immutable chain. This ensures transparency and security.</p>
+      
+      <h3>Cryptocurrency Basics</h3>
+      <p>Cryptocurrencies are digital assets secured by cryptography. Bitcoin is the first and largest, while Ethereum introduced smart contracts. Each has different use cases: Bitcoin for value transfer, Ethereum for applications.</p>
+      
+      <h3>Key Differences from Traditional Assets</h3>
+      <p>Crypto trades 24/7, has high volatility, operates without central authority, and offers programmable money. However, it lacks regulation, has security risks, and is still emerging technology. Treat it as high-risk, high-reward.</p>
+    `,
+    quiz: {
+      question: 'What is the main innovation of Ethereum beyond Bitcoin?',
+      options: [
+        { text: 'Faster transactions', correct: false },
+        { text: 'Smart contracts and programmable applications', correct: true },
+        { text: 'Lower fees', correct: false },
+        { text: 'Better security', correct: false }
+      ]
+    },
+    xp: 110
+  },
+  {
+    id: 3,
+    title: 'Risk Management',
+    content: `
+      <h3>Position Sizing</h3>
+      <p>Never risk more than 1-2% of your account on a single trade. If you have $10,000, risk $100-200 max. Calculate position size as: (Account Risk) / (Stop Loss Distance) = Position Size. This protects your capital from catastrophic losses.</p>
+      
+      <h3>Stop Losses and Take Profits</h3>
+      <p>Always set stops before entering. Place them at technical levels, not arbitrary prices. Take profit targets should offer at least 1:2 risk/reward ratio. For every $1 risked, aim to make $2. This ensures profitable trading over time.</p>
+      
+      <h3>Risk-Reward Ratios</h3>
+      <p>A 1:3 ratio means risking $1 to make $3. Even with 50% win rate, you're profitable. Calculate: (Wins × Avg Win) - (Losses × Avg Loss). Positive expectancy over 20+ trades = sustainable strategy. Track everything.</p>
+    `,
+    quiz: {
+      question: 'What is the recommended maximum risk per trade?',
+      options: [
+        { text: '5-10% of account', correct: false },
+        { text: '1-2% of account', correct: true },
+        { text: '10-20% of account', correct: false },
+        { text: 'As much as possible', correct: false }
+      ]
+    },
+    xp: 130
+  }
+];
+
+function openLesson(lessonId) {
+  const lesson = lessons[lessonId];
+  learnState.currentLesson = lessonId;
+  learnState.selectedAnswer = null;
+  
+  document.getElementById('lessonsView').style.display = 'none';
+  document.getElementById('lessonView').style.display = 'block';
+  
+  document.getElementById('lessonTitle').textContent = lesson.title;
+  document.getElementById('lessonBody').innerHTML = lesson.content;
+  
+  renderQuiz(lesson.quiz);
+}
+
+function renderQuiz(quiz) {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = `
+    <div class="quiz-question">${quiz.question}</div>
+    <div class="quiz-options">
+      ${quiz.options.map((opt, idx) => `
+        <div class="quiz-option" onclick="selectAnswer(${idx})" id="option${idx}">
+          ${opt.text}
+        </div>
+      `).join('')}
+    </div>
+  `;
+  document.getElementById('quizResult').innerHTML = '';
+}
+
+function selectAnswer(optionIdx) {
+  learnState.selectedAnswer = optionIdx;
+  document.querySelectorAll('.quiz-option').forEach(el => el.classList.remove('selected'));
+  document.getElementById('option' + optionIdx).classList.add('selected');
+}
+
+function submitQuiz() {
+  if (learnState.selectedAnswer === null) {
+    alert('Please select an answer');
+    return;
+  }
+  
+  const lesson = lessons[learnState.currentLesson];
+  const isCorrect = lesson.quiz.options[learnState.selectedAnswer].correct;
+  
+  document.querySelectorAll('.quiz-option').forEach((el, idx) => {
+    el.classList.remove('selected');
+    if (lesson.quiz.options[idx].correct) {
+      el.classList.add('correct');
+    } else if (idx === learnState.selectedAnswer && !isCorrect) {
+      el.classList.add('incorrect');
+    }
+  });
+  
+  const resultDiv = document.getElementById('quizResult');
+  if (isCorrect) {
+    learnState.xp += lesson.xp;
+    learnState.completedLessons[learnState.currentLesson] = true;
+    document.getElementById('status' + learnState.currentLesson).textContent = 'Completed';
+    document.getElementById('status' + learnState.currentLesson).className = 'lesson-status completed';
+    resultDiv.innerHTML = `<div class="quiz-result success">Correct! +${lesson.xp} XP earned</div>`;
+  } else {
+    resultDiv.innerHTML = `<div class="quiz-result failure">Incorrect. Try again or review the lesson.</div>`;
+  }
+  
+  updateProgress();
+}
+
+function backToLessons() {
+  document.getElementById('lessonView').style.display = 'none';
+  document.getElementById('lessonsView').style.display = 'block';
+}
+
+function updateProgress() {
+  const completed = Object.keys(learnState.completedLessons).length;
+  const total = lessons.length;
+  const percentage = (completed / total) * 100;
+  
+  document.getElementById('progressFill').style.width = percentage + '%';
+  document.getElementById('xpDisplay').textContent = learnState.xp + ' XP';
+}
+</script>
+
+
+
+</body>
+</html>
